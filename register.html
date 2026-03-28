@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - E-CO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1><i class="fas fa-leaf" style="color: var(--primary-color);"></i></h1>
+                <h1>Create Account</h1>
+                <p>Join us and start shopping today</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <div class="form-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" class="form-control" id="username" name="username"
+                            placeholder="Choose a username" required minlength="3" maxlength="50">
+                    </div>
+                    <div class="form-hint">3-50 characters, letters, numbers, and underscores only</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div class="form-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Full Name (Optional)</label>
+                    <div class="form-icon">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" class="form-control" id="fullName" name="fullName"
+                            placeholder="Enter your full name">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="form-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-control" id="password" name="password"
+                            placeholder="Create a password" required minlength="8">
+                    </div>
+                    <div class="form-hint">At least 8 characters</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <div class="form-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                            placeholder="Confirm your password" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-check">
+                        <input type="checkbox" id="terms" name="terms" required>
+                        <span class="form-check-label">
+                            I agree to the <a href="#" style="color: var(--primary-color);">Terms of Service</a>
+                            and <a href="#" style="color: var(--primary-color);">Privacy Policy</a>
+                        </span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="registerBtn">
+                    <i class="fas fa-user-plus"></i>
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="login.html">Sign in</a></p>
+                <p style="margin-top: 0.5rem;">
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        Back to Home
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- QR Success Modal -->
+        <div id="qrModal" class="modal" style="display: none;">
+            <div class="modal-content" style="max-width: 500px; text-align: center;">
+                <div class="modal-header">
+                    <h3><i class="fas fa-qrcode" style="color: var(--primary-color);"></i> Your QR Login Code</h3>
+                    <button onclick="closeQRModal()"
+                        style="background: none; border: none; font-size: 1.5rem;">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p style="color: var(--text-secondary);">Scan this QR with your phone to login instantly. Valid for
+                        30 days.</p>
+                    <img id="qrImage" src="" alt="QR Code"
+                        style="max-width: 100%; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+                    <p id="qrExpires" style="font-size: 0.875rem; color: var(--success-color); margin-top: 1rem;"></p>
+                </div>
+                <div class="modal-footer">
+                    <a id="downloadQR" class="btn btn-primary" download="ecoshop-qr.png" style="margin-right: 0.5rem;">
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                    <button class="btn btn-ghost" onclick="closeQRModal()">Continue to Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showQRModal(data) {
+            document.getElementById('qrImage').src = data.qr_code_url;
+            document.getElementById('qrExpires').textContent = `Expires: ${new Date(data.qr_expires).toLocaleDateString()}`;
+            document.getElementById('downloadQR').href = data.qr_code_url;
+            document.getElementById('qrModal').style.display = 'flex';
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').style.display = 'none';
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', async () => {
+            await eco.Auth.check();
+            if (eco.Auth.user) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Form validation
+        function validateForm() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const terms = document.getElementById('terms').checked;
+
+            if (!eco.Validator.isUsername(username)) {
+                eco.Toast.error('Username must be 3-50 characters, letters, numbers, and underscores only');
+                return false;
+            }
+
+            if (!eco.Validator.isEmail(email)) {
+                eco.Toast.error('Please enter a valid email address');
+                return false;
+            }
+
+            if (!eco.Validator.isPassword(password)) {
+                eco.Toast.error('Password must be at least 8 characters');
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                eco.Toast.error('Passwords do not match');
+                return false;
+            }
+
+            if (!terms) {
+                eco.Toast.error('Please accept the terms and conditions');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Register Form Submit
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const fullName = document.getElementById('fullName').value;
+            const password = document.getElementById('password').value;
+
+            const btn = document.getElementById('registerBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+
+            try {
+                const response = await eco.Auth.register(username, email, password, fullName);
+
+                if (response.success) {
+                    eco.Toast.success('Account created! Save your QR code.');
+                    showQRModal(response.data);
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+            }
+        });
+
+        // Real-time password confirmation
+        document.getElementById('confirmPassword').addEventListener('input', function () {
+            const password = document.getElementById('password').value;
+            const confirm = this.value;
+
+            if (confirm && password !== confirm) {
+                this.style.borderColor = 'var(--danger-color)';
+            } else {
+                this.style.borderColor = '';
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - E-CO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">
+                <i class="fas fa-leaf"></i>
+                E-CO Shop
+            </a>
+
+            <button class="navbar-toggle" onclick="eco.UI.toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="navbar-menu">
+                <a href="index.html" class="navbar-item">Home</a>
+                <a href="products.html" class="navbar-item">Products</a>
+                <a href="cart.html" class="navbar-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    Cart
+                    <span class="badge cart-badge" style="display: none;">0</span>
+                </a>
+                <a href="orders.html" class="navbar-item active">
+                    <i class="fas fa-box"></i>
+                    My Orders
+                </a>
+                <a href="../backend/admin/index.php" class="navbar-item" data-admin style="display: none;">Admin
+                    Panel</a>
+            </div>
+
+            <div class="navbar-actions">
+                <div class="dropdown">
+                    <div class="dropdown-toggle navbar-item">
+                        <i class="fas fa-user"></i>
+                        <span id="userName">Account</span>
+                    </div>
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">My Profile</a>
+                        <a href="orders.html" class="dropdown-item">My Orders</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item danger" data-logout>Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section style="background: var(--bg-dark); color: white; padding: 2rem 0;">
+        <div class="container">
+            <h1><i class="fas fa-box"></i> My Orders</h1>
+            <p style="opacity: 0.8; margin: 0;">Track and manage your orders</p>
+        </div>
+    </section>
+
+    <!-- Orders Section -->
+    <section class="section">
+        <div class="container">
+            <!-- Filter -->
+            <div class="flex justify-between items-center" style="margin-bottom: 2rem;">
+                <div class="flex gap-2">
+                    <select class="form-select" id="statusFilter" style="width: auto;">
+                        <option value="">All Orders</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Orders List -->
+            <div id="ordersList">
+                <div style="text-align: center; padding: 4rem;">
+                    <div class="spinner" style="margin: 0 auto;"></div>
+                    <p style="margin-top: 1rem; color: var(--text-secondary);">Loading orders...</p>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </section>
+
+    <!-- Order Details Modal -->
+    <div class="modal" id="orderDetailsModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Order Details</h3>
+                <button class="modal-close" data-modal-close="orderDetailsModal">&times;</button>
+            </div>
+            <div class="modal-body" id="orderDetailsContent">
+                <!-- Order details loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-modal-close="orderDetailsModal">Close</button>
+                <button class="btn btn-danger" id="cancelOrderBtn" style="display: none;" onclick="cancelOrder()">
+                    <i class="fas fa-times"></i>
+                    Cancel Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 E-CO Shop. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentStatus = '';
+        let selectedOrderId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check auth
+            await eco.Auth.check();
+
+            if (!eco.Auth.user) {
+                eco.Toast.warning('Please login to view your orders');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('userName').textContent = eco.Auth.user.username;
+            await eco.Cart.getCount();
+
+            // Event listeners
+            document.getElementById('statusFilter').addEventListener('change', (e) => {
+                currentStatus = e.target.value;
+                currentPage = 1;
+                loadOrders();
+            });
+
+            // Load orders
+            await loadOrders();
+        });
+
+        async function loadOrders() {
+            const container = document.getElementById('ordersList');
+            container.innerHTML = `
+                <div style="text-align: center; padding: 4rem;">
+                    <div class="spinner" style="margin: 0 auto;"></div>
+                    <p style="margin-top: 1rem; color: var(--text-secondary);">Loading orders...</p>
+                </div>
+            `;
+
+            try {
+                const params = {
+                    page: currentPage
+                };
+                if (currentStatus) params.status = currentStatus;
+
+                const response = await eco.Orders.getAll(params);
+
+                if (response.success && response.data.orders.length > 0) {
+                    renderOrders(response.data.orders);
+                    renderPagination(response.data.pagination);
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon"><i class="fas fa-box-open"></i></div>
+                            <h3>No Orders Found</h3>
+                            <p>You haven't placed any orders yet.</p>
+                            <a href="products.html" class="btn btn-primary">
+                                <i class="fas fa-shopping-bag"></i>
+                                Start Shopping
+                            </a>
+                        </div>
+                    `;
+                    document.getElementById('pagination').innerHTML = '';
+                }
+            } catch (e) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <h3>Error Loading Orders</h3>
+                        <p>${e.message}</p>
+                        <button class="btn btn-primary" onclick="loadOrders()">
+                            <i class="fas fa-redo"></i>
+                            Try Again
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderOrders(orders) {
+            const container = document.getElementById('ordersList');
+            container.innerHTML = orders.map(order => `
+                <div class="order-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4><strong>Order #${order.order_number}</strong></h4>
+                            <p style="color: var(--text-secondary);">Placed: ${eco.UI.formatDateTime(order.created_at)}</p>
+                            <div style="margin-top: 0.5rem;">${order.items.length} items | ${eco.UI.formatCurrency(order.total_amount)}</div>
+                        </div>
+    ${order.reject_reason ? eco.UI.getStatusBadge(order.status, order.reject_reason) : eco.UI.getStatusBadge(order.status)}
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-sm btn-ghost" onclick="viewOrderDetails(${order.id})">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                        ${order.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="cancelOrder(${order.id})">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPagination(pagination) {
+            const container = document.getElementById('pagination');
+            if (pagination.pages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            // Similar pagination logic as admin
+            let html = '';
+            // ... pagination code
+            container.innerHTML = html;
+        }
+
+        async function viewOrderDetails(orderId) {
+            try {
+                const response = await eco.Orders.getById(orderId);
+                if (response.success) {
+                    selectedOrderId = orderId;
+                    document.getElementById('orderDetailsContent').innerHTML = `
+                        <!-- Order details template -->
+                        <h4>Order #${response.data.order_number}</h4>
+                        <p>Total: ${eco.UI.formatCurrency(response.data.total_amount)}</p>
+                        <p>Status: ${response.data.status}</p>
+                        <!-- More details -->
+                    `;
+                    document.getElementById('cancelOrderBtn').style.display = response.data.status === 'pending' ? 'inline-block' : 'none';
+                    eco.UI.showModal('orderDetailsModal');
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            }
+        }
+
+        async function cancelOrder() {
+            if (!selectedOrderId) return;
+            if (confirm('Cancel this order? Stock will be restored.')) {
+                try {
+                    const response = await eco.Orders.cancel(selectedOrderId);
+                    if (response.success) {
+                        eco.Toast.success('Order cancelled');
+                        eco.UI.hideModal('orderDetailsModal');
+                        loadOrders();
+                    }
+                } catch (e) {
+                    eco.Toast.error(e.message);
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
+</body>
+
+</html>

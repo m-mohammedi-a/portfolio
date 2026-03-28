@@ -1,0 +1,1 @@
+"TODO: Test checkout now - check backend/logs/order-debug.log after placing order" 

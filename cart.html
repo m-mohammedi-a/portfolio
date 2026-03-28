@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - E-CO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">
+                <i class="fas fa-leaf"></i>
+                E-CO Shop
+            </a>
+
+            <button class="navbar-toggle" onclick="eco.UI.toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="navbar-menu">
+                <a href="index.html" class="navbar-item">Home</a>
+                <a href="products.html" class="navbar-item">Products</a>
+                <a href="cart.html" class="navbar-item active">
+                    <i class="fas fa-shopping-cart"></i>
+                    Cart
+                    <span class="badge cart-badge" style="display: none;">0</span>
+                </a>
+                <a href="orders.html" class="navbar-item" data-auth style="display: none;">My Orders</a>
+                <a href="../backend/admin/index.php" class="navbar-item" data-admin style="display: none;">Admin
+                    Panel</a>
+            </div>
+
+            <div class="navbar-actions">
+                <a href="login.html" class="btn btn-primary" data-guest>
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </a>
+
+                <div class="dropdown" data-auth style="display: none;">
+                    <div class="dropdown-toggle navbar-item">
+                        <i class="fas fa-user"></i>
+                        <span id="userName">Account</span>
+                    </div>
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">My Profile</a>
+                        <a href="orders.html" class="dropdown-item">My Orders</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item danger" data-logout>Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section style="background: var(--bg-dark); color: white; padding: 2rem 0;">
+        <div class="container">
+            <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+            <p style="opacity: 0.8; margin: 0;">Review your items and proceed to checkout</p>
+        </div>
+    </section>
+
+    <!-- Cart Section -->
+    <section class="section">
+        <div class="container">
+            <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;" id="cartContent">
+                <!-- Cart items loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Checkout</h3>
+                <button class="modal-close" data-modal-close="checkoutModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label class="form-label">Shipping Address *</label>
+                        <textarea class="form-control" id="shippingAddress" rows="3" required
+                            placeholder="Enter your full shipping address"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Shipping Phone *</label>
+                        <input type="tel" class="form-control" id="shippingPhone" required
+                            placeholder="Enter your phone number">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Order Notes (Optional)</label>
+                        <textarea class="form-control" id="orderNotes" rows="2"
+                            placeholder="Any special instructions?"></textarea>
+                    </div>
+
+                    <div
+                        style="background: var(--bg-gray); padding: 1rem; border-radius: var(--radius); margin-top: 1rem;">
+                        <h4 style="margin-bottom: 0.5rem;">Order Summary</h4>
+                        <div id="checkoutSummary"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-modal-close="checkoutModal">Cancel</button>
+                <button class="btn btn-primary" onclick="placeOrder()">
+                    <i class="fas fa-check"></i>
+                    Place Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 E-CO Shop. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        let cartData = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check auth
+            await eco.Auth.check();
+
+            if (!eco.Auth.user) {
+                eco.Toast.warning('Please login to view your cart');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            eco.Auth.updateUI();
+            document.getElementById('userName').textContent = eco.Auth.user.username;
+
+            // Load cart
+            await loadCart();
+        });
+
+        async function loadCart() {
+            try {
+                const response = await eco.Cart.getItems();
+
+                if (response.success && response.data.items.length > 0) {
+                    cartData = response.data;
+                    renderCart(response.data);
+                } else {
+                    renderEmptyCart();
+                }
+            } catch (e) {
+                console.error('Failed to load cart:', e);
+                renderEmptyCart();
+            }
+        }
+
+        function renderCart(data) {
+            const content = document.getElementById('cartContent');
+
+            content.innerHTML = `
+                <!-- Cart Items -->
+                <div>
+                    <div class="flex justify-between items-center" style="margin-bottom: 1rem;">
+                        <h3>Cart Items (${data.count})</h3>
+                        <button class="btn btn-danger btn-sm" onclick="clearCart()">
+                            <i class="fas fa-trash"></i>
+                            Clear Cart
+                        </button>
+                    </div>
+                    
+                    <div id="cartItems">
+                        ${data.items.map(item => `
+                            <div class="cart-item" data-cart-id="${item.cart_id}">
+                                <div class="cart-item-image">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div class="cart-item-details">
+                                    <h4 class="cart-item-title">${item.name}</h4>
+                                    <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0;">
+                                        ${item.description ? item.description.substring(0, 100) + '...' : 'No description'}
+                                    </p>
+                                    <div class="cart-item-price">
+                                        ${eco.UI.formatCurrency(item.price)} × ${item.quantity} = 
+                                        <strong>${eco.UI.formatCurrency(item.subtotal)}</strong>
+                                    </div>
+                                </div>
+                                <div class="cart-item-actions">
+                                    <div class="quantity-control">
+                                        <button onclick="updateQuantity(${item.cart_id}, ${item.quantity - 1})">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number" value="${item.quantity}" min="1" max="${item.stock_quantity}"
+                                               onchange="updateQuantity(${item.cart_id}, this.value)" readonly>
+                                        <button onclick="updateQuantity(${item.cart_id}, ${item.quantity + 1})">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <button class="btn btn-danger btn-sm" onclick="removeItem(${item.cart_id})">
+                                        <i class="fas fa-trash"></i>
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <!-- Order Summary -->
+                <div>
+                    <div class="card" style="position: sticky; top: 100px;">
+                        <div class="card-body">
+                            <h3 style="margin-bottom: 1rem;">Order Summary</h3>
+                            
+                            <div class="flex justify-between" style="margin-bottom: 0.5rem;">
+                                <span>Subtotal</span>
+                                <span>${eco.UI.formatCurrency(data.total)}</span>
+                            </div>
+                            
+                            <div class="flex justify-between" style="margin-bottom: 0.5rem;">
+                                <span>Shipping</span>
+                                <span class="badge badge-success">Free</span>
+                            </div>
+                            
+                            <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--border-color);">
+                            
+                            <div class="flex justify-between" style="margin-bottom: 1.5rem;">
+                                <strong>Total</strong>
+                                <strong style="font-size: 1.5rem; color: var(--primary-color);">
+                                    ${eco.UI.formatCurrency(data.total)}
+                                </strong>
+                            </div>
+                            
+                            <button class="btn btn-primary btn-lg" style="width: 100%;" onclick="showCheckout()">
+                                <i class="fas fa-credit-card"></i>
+                                Proceed to Checkout
+                            </button>
+                            
+                            <a href="products.html" class="btn btn-outline" style="width: 100%; margin-top: 0.5rem;">
+                                <i class="fas fa-arrow-left"></i>
+                                Continue Shopping
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEmptyCart() {
+            const content = document.getElementById('cartContent');
+            content.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <div class="empty-state-icon"><i class="fas fa-shopping-cart"></i></div>
+                    <h3>Your Cart is Empty</h3>
+                    <p>Looks like you haven't added any items to your cart yet.</p>
+                    <a href="products.html" class="btn btn-primary">
+                        <i class="fas fa-shopping-bag"></i>
+                        Start Shopping
+                    </a>
+                </div>
+            `;
+        }
+
+        async function updateQuantity(cartId, quantity) {
+            quantity = parseInt(quantity);
+
+            if (quantity < 1) {
+                await removeItem(cartId);
+                return;
+            }
+
+            try {
+                const response = await eco.Cart.update(cartId, quantity);
+                if (response.success) {
+                    await loadCart();
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            }
+        }
+
+        async function removeItem(cartId) {
+            if (!confirm('Remove this item from cart?')) return;
+
+            try {
+                const response = await eco.Cart.remove(cartId);
+                if (response.success) {
+                    eco.Toast.success('Item removed from cart');
+                    await loadCart();
+                    await eco.Cart.getCount();
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            }
+        }
+
+        async function clearCart() {
+            if (!confirm('Clear all items from your cart?')) return;
+
+            try {
+                const response = await eco.Cart.clear();
+                if (response.success) {
+                    eco.Toast.success('Cart cleared');
+                    eco.Cart.count = 0;
+                    eco.Cart.updateBadge();
+                    renderEmptyCart();
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            }
+        }
+
+        function showCheckout() {
+            if (!cartData || cartData.items.length === 0) {
+                eco.Toast.error('Your cart is empty');
+                return;
+            }
+
+            // Update summary
+            document.getElementById('checkoutSummary').innerHTML = `
+                <div class="flex justify-between" style="margin-bottom: 0.5rem;">
+                    <span>Items (${cartData.count})</span>
+                    <span>${eco.UI.formatCurrency(cartData.total)}</span>
+                </div>
+                <div class="flex justify-between">
+                    <strong>Total</strong>
+                    <strong style="color: var(--primary-color);">${eco.UI.formatCurrency(cartData.total)}</strong>
+                </div>
+            `;
+
+            eco.UI.showModal('checkoutModal');
+        }
+
+        async function placeOrder() {
+            const address = document.getElementById('shippingAddress').value.trim();
+            const phone = document.getElementById('shippingPhone').value.trim();
+            const notes = document.getElementById('orderNotes').value.trim();
+
+            if (!address || !phone) {
+                eco.Toast.error('Please fill in all required fields');
+                return;
+            }
+
+            const btn = document.querySelector('#checkoutModal .btn-primary');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            try {
+                const response = await eco.Orders.create({
+                    shipping_address: address,
+                    shipping_phone: phone,
+                    notes: notes
+                });
+
+                if (response.success) {
+                    eco.UI.hideModal('checkoutModal');
+                    eco.Toast.success('Order placed successfully! Order #: ' + response.data.order_number);
+                    eco.Cart.count = 0;
+                    eco.Cart.updateBadge();
+
+                    setTimeout(() => {
+                        window.location.href = 'orders.html';
+                    }, 2000);
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check"></i> Place Order';
+            }
+        }
+    </script>
+</body>
+
+</html>

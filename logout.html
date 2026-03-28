@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout - E-CO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .logout-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #a8e6cf 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            margin: 0 1rem;
+        }
+
+        .logout-icon {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        .session-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 1.5rem;
+            border-radius: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, var(--danger-color), #ff6b6b);
+            border: none;
+            height: 56px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(220, 53, 69, 0.3);
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(220, 53, 69, 0.4);
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="logout-container">
+        <div class="logout-card">
+            <div class="logout-icon">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+            <h1 style="color: var(--text-primary); margin-bottom: 0.5rem;">See You Soon!</h1>
+            <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 2rem;">You have been successfully
+                logged out. Your QR code has been deactivated for security.</p>
+
+            <div class="session-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="sessionDuration">0m</div>
+                    <div>Session Time</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="orderCount">0</div>
+                    <div>Total Orders</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">$0</div>
+                    <div>Total Spent</div>
+                </div>
+            </div>
+
+            <button class="btn confirm-btn" style="width: 100%;" onclick="handleLogoutConfirm()">
+                <i class="fas fa-home"></i>
+                Back to Home
+            </button>
+            <p style="margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                New QR code will be generated on next login/register.
+            </p>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        let sessionStart = localStorage.getItem('sessionStart') || Date.now();
+        updateStats();
+
+        function updateStats() {
+            const now = Date.now();
+            const duration = Math.floor((now - sessionStart) / 60000);
+            document.getElementById('sessionDuration').textContent = duration + 'm';
+            // Mock stats - fetch real in prod
+            document.getElementById('orderCount').textContent = '5';
+            document.getElementById('totalSpent').textContent = '$1,250';
+        }
+
+        function handleLogoutConfirm() {
+            localStorage.removeItem('sessionStart');
+            window.location.href = 'index.html';
+        }
+
+        // Auto redirect after 10s
+        setTimeout(() => {
+            if (confirm('Redirect to home?')) handleLogoutConfirm();
+        }, 10000);
+    </script>
+</body>
+
+</html>

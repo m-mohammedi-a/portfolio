@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - E-CO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1><i class="fas fa-leaf" style="color: var(--primary-color);"></i></h1>
+                <h1>Welcome Back</h1>
+                <p>Sign in to your account to continue</p>
+            </div>
+
+            <!-- Login Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('login')">Email/Password</button>
+                <button class="tab-btn" onclick="switchTab('qr')">QR Code</button>
+            </div>
+
+            <!-- Email Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div class="form-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="form-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-control" id="password" name="password"
+                            placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-check">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span class="form-check-label">Remember me</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <!-- 2FA Form (Hidden by default) -->
+            <form id="twoFactorForm" style="display: none;">
+                <div class="two-fa-setup">
+                    <h3><i class="fas fa-shield-alt" style="color: var(--primary-color);"></i></h3>
+                    <p>Two-Factor Authentication</p>
+                    <p style="color: var(--text-secondary); font-size: 0.875rem;">
+                        Enter the 6-digit code from your authenticator app
+                    </p>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label class="form-label">Verification Code</label>
+                    <input type="text" class="form-control" id="twoFactorCode" placeholder="000000" maxlength="6"
+                        required style="text-align: center; font-size: 1.5rem; letter-spacing: 0.5em;">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="verifyBtn">
+                    <i class="fas fa-check"></i>
+                    Verify Code
+                </button>
+
+                <button type="button" class="btn btn-ghost" style="width: 100%; margin-top: 0.5rem;"
+                    onclick="showLoginForm()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Login
+                </button>
+            </form>
+
+            <!-- QR Scanner Tab -->
+            <div id="qrTab" style="display: none;">
+                <div class="qr-scanner-container">
+                    <div id="qr-reader" style="width: 100%; height: 300px;"></div>
+                    <button id="startScan" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                        <i class="fas fa-camera"></i> Start QR Scanner
+                    </button>
+                    <button id="stopScan" class="btn btn-ghost" style="width: 100%; margin-top: 0.5rem; display: none;">
+                        <i class="fas fa-stop"></i> Stop Scanner
+                    </button>
+                    <p style="text-align: center; color: var(--text-secondary); margin-top: 1rem;">
+                        Point your camera at the QR code from your account
+                    </p>
+                </div>
+            </div>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="register.html">Create one</a></p>
+                <p style="margin-top: 0.5rem;">
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        Back to Home
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scanner CDN -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        let html5QrCode;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('qrTab').style.display = tab === 'qr' ? 'block' : 'none';
+        }
+
+        document.getElementById('startScan').onclick = async () => {
+            const scanner = document.getElementById('qr-reader');
+            html5QrCode = new Html5Qrcode("qr-reader");
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+            try {
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    config,
+                    onScanSuccess,
+                    onScanError
+                );
+                document.getElementById('startScan').style.display = 'none';
+                document.getElementById('stopScan').style.display = 'block';
+            } catch (err) {
+                eco.Toast.error('Camera access denied');
+            }
+        };
+
+        document.getElementById('stopScan').onclick = () => {
+            if (html5QrCode) html5QrCode.stop().then(() => {
+                document.getElementById('startScan').style.display = 'block';
+                document.getElementById('stopScan').style.display = 'none';
+            });
+        };
+
+        function onScanSuccess(decodedText) {
+            // Parse ecoshop://login?user_id=123&token=abc
+            const url = new URL(decodedText.replace('ecoshop://', 'https://dummy'));
+            const token = url.searchParams.get('token');
+            if (token) {
+                loginWithQRToken(token);
+            }
+        }
+
+        function onScanError() {
+            // Silent
+        }
+
+        async function loginWithQRToken(token) {
+            try {
+                const response = await eco.Auth.loginWithQR(token);
+                if (response.success) {
+                    eco.Toast.success('QR login successful!');
+                    setTimeout(() => {
+                        window.location.href = eco.Auth.isAdmin ? '../backend/admin/index.php' : 'index.html';
+                    }, 1000);
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            }
+        }
+    </script>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', async () => {
+            await eco.Auth.check();
+            if (eco.Auth.user) {
+                window.location.href = eco.Auth.isAdmin ? '../backend/admin/index.php' : 'index.html';
+            }
+        });
+
+        // Login Form Submit
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const remember = document.getElementById('remember').checked;
+
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+
+            try {
+                const response = await eco.Auth.login(email, password, remember);
+
+                if (response.data && response.data.require_2fa) {
+                    showTwoFactorForm();
+                } else if (response.success) {
+                    eco.Toast.success('Login successful!');
+                    setTimeout(() => {
+                        window.location.href = eco.Auth.isAdmin ? '../backend/admin/index.php' : 'index.html';
+                    }, 500);
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+            }
+        });
+
+        // 2FA Form Submit
+        document.getElementById('twoFactorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const code = document.getElementById('twoFactorCode').value;
+
+            const btn = document.getElementById('verifyBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+
+            try {
+                const response = await eco.Auth.verify2FA(code);
+
+                if (response.success) {
+                    eco.Toast.success('Login successful!');
+                    setTimeout(() => {
+                        window.location.href = eco.Auth.isAdmin ? '../backend/admin/index.php' : 'index.html';
+                    }, 500);
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check"></i> Verify Code';
+            }
+        });
+
+        function showTwoFactorForm() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('twoFactorForm').style.display = 'block';
+            document.getElementById('twoFactorCode').focus();
+        }
+
+        function showLoginForm() {
+            document.getElementById('twoFactorForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        // Auto-format 2FA code input
+        document.getElementById('twoFactorCode').addEventListener('input', function (e) {
+            this.value = this.value.replace(/\D/g, '').slice(0, 6);
+        });
+    </script>
+</body>
+
+</html>
