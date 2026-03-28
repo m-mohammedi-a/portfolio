@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-CO Shop - Premium E-Commerce</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">
+                <i class="fas fa-leaf"></i>
+                E-CO Shop
+            </a>
+
+            <button class="navbar-toggle" onclick="eco.UI.toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="navbar-menu">
+                <a href="index.html" class="navbar-item active">Home</a>
+                <a href="products.html" class="navbar-item">Products</a>
+                <a href="cart.html" class="navbar-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    Cart
+                    <span class="badge cart-badge" style="display: none;">0</span>
+                </a>
+                <a href="orders.html" class="navbar-item" data-auth style="display: none;">
+                    <i class="fas fa-box"></i>
+                    My Orders
+                </a>
+                <a href="../backend/admin/index.php" class="navbar-item" data-admin style="display: none;">
+                    <i class="fas fa-cog"></i>
+                    Admin Panel
+                </a>
+            </div>
+
+            <div class="navbar-actions">
+                <a href="login.html" class="btn btn-primary" data-guest>
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </a>
+
+                <div class="dropdown" data-auth style="display: none;">
+                    <div class="dropdown-toggle navbar-item">
+                        <i class="fas fa-user"></i>
+                        <span id="userName">Account</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">
+                            <i class="fas fa-user-circle"></i>
+                            My Profile
+                        </a>
+                        <a href="orders.html" class="dropdown-item">
+                            <i class="fas fa-box"></i>
+                            My Orders
+                        </a>
+                        <a href="profile.html?tab=security" class="dropdown-item">
+                            <i class="fas fa-shield-alt"></i>
+                            Security
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item danger" data-logout>
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Discover Amazing Products</h1>
+                <p>Shop the latest electronics, fashion, home goods, and more. Quality products at unbeatable prices
+                    with fast shipping.</p>
+                <a href="products.html" class="btn btn-lg">
+                    <i class="fas fa-shopping-bag"></i>
+                    Shop Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Shop by Category</h2>
+                <p>Browse our wide range of products across different categories</p>
+            </div>
+
+            <div class="grid grid-cols-4" id="categoriesGrid">
+                <!-- Categories loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="section" style="background: var(--bg-gray);">
+        <div class="container">
+            <div class="section-header">
+                <h2>Featured Products</h2>
+                <p>Check out our most popular products</p>
+            </div>
+
+            <div class="product-grid" id="featuredGrid">
+                <!-- Products loaded dynamically -->
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="products.html" class="btn btn-outline btn-lg">
+                    View All Products
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section">
+        <div class="container">
+            <div class="grid grid-cols-4" style="text-align: center;">
+                <div class="feature-item">
+                    <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h4>Free Shipping</h4>
+                    <p style="color: var(--text-secondary);">On orders over $50</p>
+                </div>
+
+                <div class="feature-item">
+                    <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">
+                        <i class="fas fa-undo"></i>
+                    </div>
+                    <h4>Easy Returns</h4>
+                    <p style="color: var(--text-secondary);">30-day return policy</p>
+                </div>
+
+                <div class="feature-item">
+                    <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h4>Secure Payment</h4>
+                    <p style="color: var(--text-secondary);">100% secure checkout</p>
+                </div>
+
+                <div class="feature-item">
+                    <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h4>24/7 Support</h4>
+                    <p style="color: var(--text-secondary);">Dedicated customer service</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4>E-CO Shop</h4>
+                    <p>Your trusted online store for quality products at great prices.</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="index.html">Home</a>
+                    <a href="products.html">Products</a>
+                    <a href="cart.html">Cart</a>
+                    <a href="orders.html">My Orders</a>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Categories</h4>
+                    <a href="products.html?category=1">Electronics</a>
+                    <a href="products.html?category=2">Clothing</a>
+                    <a href="products.html?category=3">Home & Garden</a>
+                    <a href="products.html?category=4">Sports</a>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-envelope"></i> support@ecoshop.com</p>
+                    <p><i class="fas fa-phone"></i> +1 234 567 890</p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2024 E-CO Shop. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Confirm Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Confirm Action</h3>
+                <button class="modal-close" data-modal-close="confirmModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">Are you sure you want to proceed?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-modal-close="confirmModal">Cancel</button>
+                <button class="btn btn-primary">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Load user name if logged in
+            if (eco.Auth.user) {
+                document.getElementById('userName').textContent = eco.Auth.user.username;
+            }
+
+            // Load categories
+            try {
+                const catResponse = await eco.Products.getCategories();
+                if (catResponse.success) {
+                    const categoriesGrid = document.getElementById('categoriesGrid');
+                    const categoryIcons = {
+                        1: 'fa-laptop',
+                        2: 'fa-tshirt',
+                        3: 'fa-home',
+                        4: 'fa-futbol'
+                    };
+
+                    categoriesGrid.innerHTML = catResponse.data.map(cat => `
+                        <a href="products.html?category=${cat.id}" class="card" style="text-align: center; padding: 2rem;">
+                            <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">
+                                <i class="fas ${categoryIcons[cat.id] || 'fa-shopping-bag'}"></i>
+                            </div>
+                            <h4>${cat.name}</h4>
+                            <p style="color: var(--text-secondary); font-size: 0.875rem;">
+                                ${cat.product_count || 0} products
+                            </p>
+                        </a>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Failed to load categories:', e);
+            }
+
+            // Load featured products
+            try {
+                const prodResponse = await eco.Products.getFeatured();
+                if (prodResponse.success) {
+                    const featuredGrid = document.getElementById('featuredGrid');
+
+                    featuredGrid.innerHTML = prodResponse.data.map(product => `
+                        <div class="product-card">
+                            <div class="product-card-image">
+                                <i class="fas fa-box"></i>
+                                ${product.is_featured ? '<span class="product-card-badge">Featured</span>' : ''}
+                            </div>
+                            <div class="product-card-body">
+                                <div class="product-card-category">${product.category_name || 'General'}</div>
+                                <h3 class="product-card-title">${product.name}</h3>
+                                <div class="product-card-price">
+                                    ${eco.UI.formatCurrency(product.price)}
+                                    <span class="product-card-stock ${product.stock_quantity < 10 ? 'low' : ''}">
+                                        (${product.stock_quantity} in stock)
+                                    </span>
+                                </div>
+                                <div class="product-card-actions">
+                                    <button class="btn btn-primary btn-sm" onclick="addToCart(${product.id})" ${product.stock_quantity < 1 ? 'disabled' : ''}>
+                                        <i class="fas fa-cart-plus"></i>
+                                        Add to Cart
+                                    </button>
+                                    <a href="product.html?id=${product.id}" class="btn btn-ghost btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Failed to load featured products:', e);
+            }
+        });
+
+        async function addToCart(productId) {
+            if (!eco.Auth.user) {
+                eco.Toast.warning('Please login to add items to cart');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const response = await eco.Cart.add(productId, 1);
+                if (response.success) {
+                    eco.Toast.success('Product added to cart!');
+                }
+            } catch (e) {
+                eco.Toast.error(e.message);
+            }
+        }
+    </script>
+</body>
+
+</html>

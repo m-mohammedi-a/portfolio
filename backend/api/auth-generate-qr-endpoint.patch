@@ -1,0 +1,35 @@
+--- a/backend/api/auth.php
++++ b/backend/api/auth.php
+@@ -15,6 +15,23 @@ try {
+     $method = $_SERVER['REQUEST_METHOD'];
+ } catch (Exception $e) {
+     Security::errorResponse('Database connection failed', 500);
+ }
+ 
++/**
++ * POST: Generate QR login code for current user (Profile)
++ */
++if ($method === 'POST' && isset($_GET['action']) && $_GET['action'] === 'generate-qr') {
++    Security::requireAuth();
++    header('Content-Type: application/json');
++
++    $userId = $_SESSION['user_id'];
++    $qrToken = Security::generateQRToken();
++    $qrUrl = Security::getQRLoginURL($userId, $qrToken);
++    $qrExpires = date('Y-m-d H:i:s', time() + 1800); // 30 minutes
++
++    $db->execute(
++        "UPDATE users SET qr_token = ?, qr_code_url = ?, qr_expires = ? WHERE id = ?",
++        [$qrToken, $qrUrl, $qrExpires, $userId]
++    );
++
++    Security::successResponse([
++        'qr_code_url' => $qrUrl,
++        'qr_token' => $qrToken,
++        'expires' => $qrExpires
++    ]);
++}
+ 
+ /**
+  * POST: Register new user
+

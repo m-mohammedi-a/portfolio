@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product - E-CO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">
+                <i class="fas fa-leaf"></i>
+                E-CO Shop
+            </a>
+
+            <button class="navbar-toggle" onclick="eco.UI.toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="navbar-menu">
+                <a href="index.html" class="navbar-item">Home</a>
+                <a href="products.html" class="navbar-item active">Products</a>
+                <a href="cart.html" class="navbar-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    Cart
+                    <span class="badge cart-badge" style="display: none;">0</span>
+                </a>
+            </div>
+
+            <div class="navbar-actions">
+                <a href="login.html" class="btn btn-primary" data-guest>
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Product Detail -->
+    <section class="section">
+        <div class="container">
+            <div id="productContent">
+                <div style="text-align: center; padding: 4rem;">
+                    <div class="spinner" style="margin: 0 auto;"></div>
+                    <p style="margin-top: 1rem; color: var(--text-secondary);">Loading product...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 E-CO Shop. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Product page JS logic here (load by ID from URL param)
+    </script>
+</body>
+
+</html>
